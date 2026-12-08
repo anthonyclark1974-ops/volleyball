@@ -105,6 +105,11 @@ th{font-size:13px;color:var(--mute);font-weight:600}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 footer{color:var(--mute);font-size:14px}
+.promo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:28px;padding:14px 18px;border-radius:14px;background:var(--card);border:1px dashed var(--teal);color:var(--ink);text-decoration:none}
+.promo:hover{border-style:solid}.promo:focus-visible{outline:2px solid var(--coral);outline-offset:2px}
+.promo b{font:700 22px "Barlow Condensed";color:var(--teal)}.promo span{flex:1 1 220px;font-size:15px}
+.promo em{font-style:normal;font-weight:600;font-size:14px;background:var(--court);color:#fff;border-radius:999px;padding:8px 14px;white-space:nowrap}
+.promo small{display:block;font-size:12px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
 @media(max-width:760px){.strip{grid-template-columns:repeat(6,minmax(140px,1fr));overflow-x:auto}}
 @media(max-width:640px){.pass{grid-template-columns:1fr}.pass .stub{border-left:0;border-top:3px dashed rgba(255,255,255,.7)}.grid{grid-template-columns:1fr}
@@ -168,6 +173,7 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
     <p><button class="btn" id="reset" type="button">Clear checks for the next trip</button></p>
     <p class="fine">Checks are saved on this device only.</p>
     <p class="fine">Want this on your home screen? <button class="linkbtn" id="inst-again" type="button">Show me how</button></p>
+    <a class="promo" href="https://teamtrvl.com" rel="noopener"><b>Other teams to manage?</b><span>Plan travel for every team you run at TeamTrvl. <strong>Ask about the friends and family discount!</strong><small>Sponsored</small></span><em>Visit TeamTrvl.com</em></a>
   </div>
 </section>
 <div id="tripViews"></div>
