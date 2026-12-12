@@ -140,6 +140,7 @@ table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-bl
 .mlist{display:grid;gap:6px}
 .mrow{display:grid;grid-template-columns:5.2em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:15px Inter,sans-serif;cursor:pointer}
 .mrow:disabled{cursor:default}.mrow:not(:disabled):hover{border-color:var(--teal)}.mrow:focus-visible,.mt:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.mrow.ro{cursor:default}.mrow.ro:hover{border-color:var(--line)}
 .mrow.ours,.mt.ours{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
 .mrow .mn{font:700 18px "Barlow Condensed";color:var(--mute);white-space:nowrap}
 .mrow i{font-style:normal;color:var(--mute);font-size:13px}.mrow small{display:block;color:var(--mute);font-size:13px}
@@ -237,7 +238,8 @@ const T=[
  site:{label:"Pool assignments",url:"https://results.vstarvolleyball.com/view.php?id=santassleighride&file=17-18%20Pools_assignment.html"},site2:{label:"Tiebreaker rules (PDF)",url:"https://www.dropbox.com/scl/fi/a2yp9n5tnh9c3o9cnoyyj/Tiebreaker-no-sets.pdf?rlkey=ni3lfjz07zsaljtzyjkm6bsfl&e=1&dl=0"},
  travel:{mode:"local"},codes:["Pool 2","Ct 9"],
  venues:[{name:"StarCenter North Lake",addr:"13850 Chadwick Pkwy, Northlake, TX 76262",tag:"Pool 2 on Court 9 · pool play starts 3:00 PM"}],
- pools:[{name:"Pool 1",court:"Court 8",time:"3:00 PM",teams:["TAV 18 Black","DN 18 Red","TAV Alliance 17 Black"]},
+ pools:[{name:"Pool 1",court:"Court 8",time:"3:00 PM",teams:["TAV 18 Black","DN 18 Red","TAV Alliance 17 Black"],
+   results:{1:[[25,11],[25,6],[25,15]]}},
   {name:"Pool 2",court:"Court 9",time:"3:00 PM",teams:["TAV 18 Blue","TAV Alliance 18 Black","VVC 17"],ours:true,
    results:{1:[[25,8],[25,9],[25,13]]}}],
  tickets:{opts:[{name:"Weekend pass",when:"Sat Dec 12 + Sun Dec 13",url:"https://scmultisportfb.finnlyconnect.com/registration/activityitemv2/52217"},{name:"One-day ticket",when:"Pick Saturday or Sunday",url:"https://scmultisportfb.finnlyconnect.com/registration/activityitemv2/52216"}],
@@ -389,10 +391,10 @@ const live=d=>d&&!d.done&&sets(d).length>0;
 const poolOf=tid=>{const p=(byId[tid].pools||[]).find(p=>p.ours);return p?{...p}:null};
 /* official results posted by the tournament, used when nobody has entered a score */
 const posted=(p,n)=>{const r=p.results&&p.results[n];return r?{s:r.map(([a,b])=>({a,b})),done:true,official:true}:null};
-const poolMatches=tid=>{const p=poolOf(tid);if(!p)return[];const sc=SCHED[p.teams.length]||[];
-  return sc.map(([a,b,r],i)=>{const id=tid+"-m"+(i+1),d=S.pm[id]||posted(p,i+1),[x,y]=tally(d);
+const poolMatches=(tid,p=poolOf(tid))=>{if(!p)return[];const sc=SCHED[p.teams.length]||[];
+  return sc.map(([a,b,r],i)=>{const id=tid+"-m"+(i+1),d=(p.ours&&S.pm[id])||posted(p,i+1),[x,y]=tally(d);
     return{id,i,a:p.teams[a-1],b:p.teams[b-1],ref:p.teams[r-1],d,x,y,done:!!(d&&d.done&&sets(d).length)}})};
-const standings=tid=>{const p=poolOf(tid);if(!p)return[];const ms=poolMatches(tid);
+const standings=(tid,p=poolOf(tid))=>{if(!p)return[];const ms=poolMatches(tid,p);
   const R=Object.fromEntries(p.teams.map(n=>[n,{n,mw:0,ml:0,sw:0,sl:0,pf:0,pa:0}]));
   for(const m of ms){if(!m.done)continue;const A=R[m.a],B=R[m.b];
     for(const[x,y]of sets(m.d)){A.pf+=x;A.pa+=y;B.pf+=y;B.pa+=x;if(x>y){A.sw++;B.sl++}else{B.sw++;A.sl++}}
@@ -430,6 +432,17 @@ const renderScores=tid=>{const box=document.getElementById("sc-"+tid);if(!box)re
     ${st.map((r,i)=>`<tr class="${isUs(r.n)?"ours":""}"><td>${i+1}</td><td>${esc(r.n)}</td><td class="r">${r.mw}–${r.ml}</td><td class="r">${r.sw}–${r.sl}</td><td class="r">${r.pa||r.pf?r.ratio.toFixed(3):"—"}</td></tr>`).join("")}</tbody></table>
     <p class="fine">Standings rank by sets won, then head-to-head when two teams are tied, then points ratio. Check the tournament's tiebreaker sheet for the official order.</p>`;
   }
+  /* other pools: read-only, from results the tournament posted */
+  for(const o of (byId[tid].pools||[]).filter(o=>!o.ours&&SCHED[o.teams.length])){const oms=poolMatches(tid,o),ost=standings(tid,o);
+    h+=`<div class="sub"><h4>${esc(o.name)} <small>${esc([o.court,o.time,"other pool"].filter(Boolean).join(" · "))}</small></h4></div>
+    <div class="mlist">${oms.map(m=>`<div class="mrow ro">
+      <span class="mn">Match ${m.i+1}</span>
+      <span class="tms"><span class="${m.done&&m.x>m.y?"w":""}">${esc(m.a)}</span> <i>vs</i> <span class="${m.done&&m.y>m.x?"w":""}">${esc(m.b)}</span>
+      <small>${setTxt(m.d)?esc(setTxt(m.d)):`Ref: ${esc(m.ref)}`}</small></span>
+      <span class="res">${m.done?`<b>${m.x}–${m.y}</b>`:`<span class="mute">—</span>`}</span></div>`).join("")}</div>
+    <table class="std"><thead><tr><th>#</th><th>Team</th><th class="r">Matches</th><th class="r">Sets</th><th class="r">Pts ratio</th></tr></thead><tbody>
+    ${ost.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.n)}</td><td class="r">${r.mw}–${r.ml}</td><td class="r">${r.sw}–${r.sl}</td><td class="r">${r.pa||r.pf?r.ratio.toFixed(3):"—"}</td></tr>`).join("")}</tbody></table>
+    <p class="fine">Scores for this pool come from the tournament's posted results.</p>`}
   box.innerHTML=h};
 const renderAll=()=>{T.forEach(t=>renderScores(t.id));T.forEach(t=>{const e=document.getElementById("rec-"+t.id);if(e){const r=record(t.id);e.textContent=r?"TAV 18 Blue "+r:""}})};
 
