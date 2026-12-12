@@ -279,7 +279,9 @@ const PACK=["Uniforms: both jerseys + spandex","Knee pads","Court shoes (carry-o
 const $=s=>document.querySelector(s);
 const byId=Object.fromEntries(T.map(t=>[t.id,t]));
 const now=new Date();
-const days=d=>Math.ceil((new Date(d)-now)/864e5);
+/* whole calendar days between today and the date, in the phone's own time zone */
+const day0=x=>{const t=new Date(x);return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())};
+const days=d=>Math.round((day0(d)-day0(now))/864e5);
 const q=encodeURIComponent;
 const map=a=>"https://www.google.com/maps/search/?api=1&query="+q(a);
 const dir=(o,d)=>"https://www.google.com/maps/dir/?api=1&origin="+q(o)+"&destination="+q(d);
@@ -315,12 +317,12 @@ $("#tabs").innerHTML=tabs.map(t=>`<a href="#${t.id}" role="tab" id="tab-${t.id}"
 
 /* overview */
 const passHTML=(t,label)=>{
-  const d=days(t.start),live=d<=0&&new Date(t.end)>now,past=new Date(t.end)<now;
+  const d=days(t.start),past=new Date(t.end)<now,live=new Date(t.start)<=now&&!past;
   const codes=t.codes||(t.travel.mode==="drive"?["DFW","Round Rock"]:["DFW",t.travel.airport.match(/\((\w+)\)/)[1]]);
   return `<div class="pass"><div class="main"><div class="lbl">${label}</div><h3>${t.name}</h3>
   <div class="route"><span class="code">${codes[0]}</span><span class="line"></span><span class="code">${codes[1]}</span></div>
   <div class="kv"><div><span>Play</span><b>${t.play}</b></div><div><span>Venue</span><b>${t.venues[0].name}</b></div><div><span>Division</span><b>${t.div}</b></div></div>
-  </div><div class="stub"><div class="big">${past?"Done":live?"Now":d}</div><small>${past?"Event complete":live?"Event in progress":d===1?"day to go":"days to go"}</small></div></div>`};
+  </div><div class="stub"><div class="big">${past?"Done":live?"Now":d<=0?"Today":d}</div><small>${past?"Event complete":live?"Event in progress":d<=0?"Game day":d===1?"day to go":"days to go"}</small></div></div>`};
 if(next)$("#next").innerHTML=`<a href="#${next.id}" style="text-decoration:none;display:block">${passHTML(next,"Next tournament · "+next.city)}</a>`;
 $("#strip").innerHTML=T.map(t=>`<a class="stop ${new Date(t.end)<now?"done":t===next?"next":""}" href="#${t.id}"><div class="big">${t.short}</div><small>${t.play}</small><small class="rec" id="rec-${t.id}"></small></a>`).join("");
 
