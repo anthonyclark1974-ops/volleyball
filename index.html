@@ -251,12 +251,14 @@ const T=[
  travel:{mode:"drive",text:"About a 3-hour drive from DFW down I-35. Flying in? Use Austin-Bergstrom (AUS).",from:"Dallas/Fort Worth, TX"},
  venues:[{name:"Round Rock Sports Center",addr:"2400 Chisholm Trail Rd, Round Rock, TX 78681",tag:"Main location"},{name:"Second location",addr:"1420 Toro Grande Blvd, Ste 106",tag:"Second location · name and city not listed"}],
  hotel:{name:"Kalahari Resorts & Conventions",addr:"3001 Kalahari Blvd, Round Rock, TX 78665",dates:"Fri Jan 15 → Mon Jan 18 · 3 nights",room:"Queen/Queen with sofa sleeper",rate:"$209/night + $12 booking fee",book:"ITS / EM2 Housing · 800-603-0917"},
+ res:[{type:"Team dinner",name:"URBAN Eat.Drink",when:"Sat Jan 16 · 5:45 PM",party:"Table for 36",addr:"110 S Harris St, Round Rock, TX 78664",phone:"(512) 520-5570",under:"Tim Lawless",conf:"89184"}],
  notes:["Play is split between two sites. Check the schedule for which site the team is at each day. The event page lists the second site only by street address."]},
 {id:"nola",short:"New Orleans",name:"NIKE Music City Volleyball Championships",city:"New Orleans, LA",div:"18 USA",play:"Fri Jan 29 – Sun Jan 31",start:"2027-01-29T08:00",end:"2027-01-31T20:00",
  site:{label:"Music City Volleyball",url:"https://www.musiccityvb.com/"},site2:{label:"USA Volleyball event page",url:"https://usavolleyball.org/event/2027-music-city-girls-national-qualifier/"},
  travel:{mode:"fly",airport:"New Orleans (MSY)",from:"Louis Armstrong New Orleans International Airport"},
  venues:[{name:"Ernest N. Morial Convention Center",addr:"900 Convention Center Blvd, New Orleans, LA 70130"}],
  hotel:{name:"Kimpton Hotel Fontenot",addr:"501 Tchoupitoulas St, New Orleans, LA 70130",dates:"Thu Jan 28 → Sun Jan 31 · 3-night minimum",room:"Two beds",rate:"$309/night + tax",book:"THS · (908) 979-0928"},
+ res:[{type:"Team dinner",name:"Mulate's",when:"Fri Jan 29 · 6:00 PM",party:"35 guests",addr:"201 Julia St, New Orleans, LA 70130"}],
  notes:["Play starts Friday, so plan to arrive Thursday night or early Friday."]},
 {id:"kc",short:"Kansas City",name:"Triple Crown Volleyball NIT 2027",city:"Kansas City, MO",div:"18U",play:"Sat Feb 13 – Mon Feb 15",start:"2027-02-12T08:00",end:"2027-02-15T17:00",
  site:{label:"Triple Crown NIT",url:"https://www.tcvolleyballnit.com/"},site2:{label:"Convention center event page",url:"https://kcconvention.com/event/triple-crown-volleyball-nit-2027/"},
@@ -368,6 +370,10 @@ $("#tripViews").innerHTML=T.map(t=>{
     ${h.extra?`<p class="fine">${h.extra}</p>`:""}
     <div class="btns"><a class="btn pri" href="${map(h.name+", "+h.addr)}">${pin}Google Maps</a></div></div>
    <div class="card"><h3>${tr.mode==="drive"?"Getting there":"Your flights"}</h3>${travel}</div>
+   ${t.res?`<div class="card"><h3>Team reservations</h3>${t.res.map((r,i)=>`<div style="${i?"border-top:1px dashed var(--line);margin-top:14px;padding-top:14px":""}">
+    <div class="lbl">${r.type}</div><b>${r.name}</b><br><span style="color:var(--mute)">${r.addr}</span>
+    <div class="kv">${[["When",r.when],["Party",r.party],["Name on it",r.under],["Confirmation #",r.conf]].filter(x=>x[1]).map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("")}</div>
+    <div class="btns"><a class="btn pri" href="${map(r.name+", "+r.addr)}">${pin}Google Maps</a><a class="btn" href="${dir(h.addr,r.addr)}">${arrow}From hotel</a>${r.phone?`<a class="btn" href="tel:${r.phone.replace(/\D/g,"")}">Call ${r.phone}</a>`:""}</div></div>`).join("")}</div>`:""}
   </div>`})}
   </div></section>`}).join("");
 document.addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;fl[k]=e.target.value;try{localStorage.setItem("tav-flights",JSON.stringify(fl))}catch(err){}});
