@@ -78,6 +78,7 @@ body.sec .tabs,body.sec footer{display:none}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
 .card h3{margin-bottom:8px}
 .card.wide{grid-column:1/-1}
+.teamphoto{margin:16px 0;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.teamphoto img{display:block;width:100%;height:auto}.teamphoto figcaption{padding:10px 16px;font-size:14px;font-weight:600}
 .leg{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;margin:10px 0}
 .leg .t{font-family:"Barlow Condensed";font-size:24px;font-weight:700;white-space:nowrap}
 .leg p{margin:0;font-size:15px}.leg small{color:var(--mute)}
@@ -257,6 +258,7 @@ const T=[
    results:{1:[[25,11],[25,6],[25,15]],2:[[25,13],[25,17],[25,17]],3:[[25,19],[25,13],[25,7]]}},
   {name:"Pool 2",court:"Court 9",time:"3:00 PM",teams:["TAV 18 Blue","TAV Alliance 18 Black","VVC 17"],ours:true,
    results:{1:[[25,8],[25,9],[25,13]],2:[[25,18],[26,24],[25,17]],3:[[25,12],[25,14],[25,6]]}}],
+ photo:{src:"sleigh-team.jpg",alt:"TAV 18 Blue players and coaches with their silver medals on the court",cap:"TAV 18 Blue · 2nd place, 17-18 Gold · Santa's Sleigh Ride, Dec 13"},
  tickets:{opts:[{name:"Weekend pass",when:"Sat Dec 12 + Sun Dec 13",url:"https://scmultisportfb.finnlyconnect.com/registration/activityitemv2/52217"},{name:"One-day ticket",when:"Pick Saturday or Sunday",url:"https://scmultisportfb.finnlyconnect.com/registration/activityitemv2/52216"}],
   how:"Online tickets are adult admission. Pick the date, tap Next/Register, then Add Tickets. No account needed, just the buyer's first and last name.",
   fine:["Youth and senior tickets aren't sold online. Buy them at the door.","Good only at StarCenter Northlake on the date bought. No refunds, credits or transfers.","The tournament runs Saturday and Sunday. We play pool play Saturday and the Gold bracket Sunday, so the weekend pass covers both days."]},
@@ -354,6 +356,7 @@ const scoreCard=t=>`<div class="card wide" id="sc-${t.id}"></div>`;
 $("#tripViews").innerHTML=T.map(t=>{
  if(t.local)return `<section class="view band" id="v-${t.id}" role="tabpanel" hidden><div class="wrap">
   ${passHTML(t,t.city)}
+  ${t.photo?`<figure class="teamphoto"><img src="${t.photo.src}" alt="${t.photo.alt}" loading="lazy"><figcaption>${t.photo.cap}</figcaption></figure>`:""}
   ${SUB(t,{sched:`<div class="grid">${t.bracket?`<div class="card wide" id="br-${t.id}"></div>`:""}${scoreCard(t)}
    <div class="card wide"><h3>Other pools</h3>${t.pools.filter(p=>!p.ours).map(p=>`<b>${p.name}</b> <span style="color:var(--mute)">· ${p.court} · ${p.time}</span><p style="margin:4px 0 0">${p.teams.join(", ")}</p>`).join("")}</div></div>`,
    tix:t.tickets?TIX(t.tickets).replace('style="margin-top:12px"',''):tixFall(t),
