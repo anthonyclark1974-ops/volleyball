@@ -180,6 +180,7 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
 .pj-tb tr.q td{background:var(--ok)}
 .pj-pool.ours,.pj-q.ours{box-shadow:inset 0 0 0 2px var(--teal)}
 .pj-q h3{margin:0 0 10px}
+.pj-img{display:block;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}.pj-img img{display:block;width:100%;height:auto}
 .pj-m{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px}.pj-m .lbl{margin:0 0 4px;font-size:12px}
 .pj-m.ours{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
 .pj-pi{margin-left:18px;border-style:dashed}
@@ -341,7 +342,7 @@ const tixFall=t=>{const n=(t.notes||[]).filter(x=>/admission|ticket|team code|sp
  return `<div class="grid"><div class="card wide"><h3>Spectator tickets</h3><p style="margin:0">Admission details for ${t.short} aren't listed here yet. Check the tournament site for spectator passes.</p>
  ${n.map(x=>`<div class="note" style="margin:12px 0 0">${x}</div>`).join("")}${siteBtns(t)}</div></div>`};
 /* projected pools + gold bracket (shown as an extra sub tab when PJ has the tournament id) */
-const PJ={janclassic:{asof:"Dec 17",div:"18 Open",results:"https://results.vstarvolleyball.com/index.php?id=januaryclassic",
+const PJ={janclassic:{asof:"Dec 17",div:"18 Open",results:"https://results.vstarvolleyball.com/index.php?id=januaryclassic",img:"jan-bracket.png",
  note:"Projected from current NTR rankings with all 42 registered teams, including ones still pending. Assumes the top two seeds in each pool finish 1st and 2nd. Not official: Summit posts the real pools and site close to the event.",
  pools:[
   [[1,"TAV 18 Black",1],[22,"UEPA 18D",23],[23,"Premier 18 Crimson",24]],
@@ -380,8 +381,7 @@ const projHTML=id=>{const P=PJ[id];if(!P)return "";
  ${P.results?`<div class="card" style="margin:0 0 6px"><h3>Official pools and results</h3><p style="margin:0">The official pools, bracket and scores post on V-Star once the event is set. Nothing is up yet.</p><div class="btns"><a class="btn pri" href="${P.results}" target="_blank" rel="noopener">${ext}January Classic results (V-Star)</a></div></div>`:""}
  <h2 style="margin:22px 0 4px">Projected Gold bracket</h2>
  <p class="fine" style="margin:0 0 12px">Top two from each pool · ${N} teams · single elimination. Seeds 1–${byes} get a bye; seeds ${byes+1}–${N} play in.</p>
- <div class="grid">${Q}</div>
- <p class="fine">Semifinals: QF 1 winner vs QF 2 winner, and QF 3 winner vs QF 4 winner. The two winners play the final.</p>
+ ${P.img?`<a href="${P.img}" target="_blank" rel="noopener" class="pj-img"><img src="${P.img}" alt="Projected 18 Open Gold bracket: 22 teams, seeds 1 to 10 get a bye, seeds 11 to 22 play in" loading="lazy"></a><p class="fine" style="margin-top:6px">Tap the bracket to open it full size and zoom.</p>`:`<div class="grid">${Q}</div>`}
  <h2 style="margin:26px 0 4px">Projected pools</h2>
  <p class="fine" style="margin:0 0 12px">Shaded rows are the projected qualifiers. Seed is tournament position; NTR is the regional ranking (NR = unranked).</p>
  <div class="pj-pools">${pools}</div>
