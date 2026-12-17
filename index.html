@@ -172,6 +172,20 @@ table.std{margin-top:12px;font-size:15px}.std td,.std th{padding:8px 10px}.std .
 #scf .row{gap:8px;flex-wrap:wrap}
 .stop .rec{display:block;color:var(--teal);font-weight:600;font-size:13px}
 @media(max-width:640px){.pair{grid-template-columns:1fr 1fr}.pair .lbl{grid-column:1/-1}.mrow{grid-template-columns:minmax(0,1fr) auto}.mrow .mn{display:none}}
+/* projected pools + bracket */
+.pj-pools{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.pj-pool{padding:14px 16px}.pj-pool .schead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.pj-pool h3{margin:0 0 8px}
+.pj-tb{width:100%;border-collapse:collapse;font-size:15px}.pj-tb th{font-size:12px;font-weight:600;color:var(--mute);text-align:left;padding:2px 6px}
+.pj-tb td{padding:6px;border-top:1px solid var(--line)}.pj-tb td:first-child{width:2.6em;font-weight:700}.pj-tb .r{text-align:right;width:3em}
+.pj-tb tr.q td{background:var(--ok)}
+.pj-pool.ours,.pj-q.ours{box-shadow:inset 0 0 0 2px var(--teal)}
+.pj-q h3{margin:0 0 10px}
+.pj-m{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin:0 0 8px}.pj-m .lbl{margin:0 0 4px;font-size:12px}
+.pj-m.ours{border-color:var(--teal);box-shadow:inset 3px 0 0 var(--teal)}
+.pj-pi{margin-left:18px;border-style:dashed}
+.pj-t{display:flex;gap:8px;padding:3px 0;font-size:15px}.pj-t+.pj-t{border-top:1px dashed var(--line)}
+.pj-s{display:inline-block;min-width:1.7em;font-weight:700;color:var(--mute)}.pj-w{color:var(--mute)}
+.pj-q .us,.pj-pool .us{color:var(--teal);font-weight:700}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').querySelector('thead tr')?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -326,9 +340,55 @@ const schedFall=t=>`<div class="card wide"><h3>Match schedule</h3><p style="marg
 const tixFall=t=>{const n=(t.notes||[]).filter(x=>/admission|ticket|team code|spectator/i.test(x));
  return `<div class="grid"><div class="card wide"><h3>Spectator tickets</h3><p style="margin:0">Admission details for ${t.short} aren't listed here yet. Check the tournament site for spectator passes.</p>
  ${n.map(x=>`<div class="note" style="margin:12px 0 0">${x}</div>`).join("")}${siteBtns(t)}</div></div>`};
-const PANES=[["trip","Trip info"],["sched","Schedule"],["tix","Tickets"]];
+/* projected pools + gold bracket (shown as an extra sub tab when PJ has the tournament id) */
+const PJ={janclassic:{asof:"Dec 17",div:"18 Open",results:"https://results.vstarvolleyball.com/index.php?id=januaryclassic",
+ note:"Projected from current NTR rankings with all 42 registered teams, including ones still pending. Assumes the top two seeds in each pool finish 1st and 2nd. Not official: Summit posts the real pools and site close to the event.",
+ pools:[
+  [[1,"TAV 18 Black",1],[22,"UEPA 18D",23],[23,"Premier 18 Crimson",24]],
+  [[2,"DN 18 Black",2],[21,"Flyers 18 USA-Andy",22],[24,"DN 18 Red",26]],
+  [[3,"Madfrog 18N Green",3],[20,"Arete 18 Navy Ethos",21],[25,"Victory 18 National Black",27],[42,"TAV South 18 Black",0]],
+  [[4,"1United 18N Blue",4],[19,"Skyline 18 White",20],[26,"FH 18 Ikaika-Courtney",28],[41,"212.18.1",67]],
+  [[5,"Skyline 18 Royal",5],[18,"TEJAS 18 Black Jesus",19],[27,"FWFIRE 18P",29],[40,"Premier 18 Rodeo",55]],
+  [[6,"Skyline 18 Black",6],[17,"EXCEL 18 National White",18],[28,"Image 18 Black",31],[39,"SLAM 18 Black-Jill",54]],
+  [[7,"Arete 18 Navy Telos",7],[16,"Madfrog 18N Black Sears",17],[29,"NRG 18 AMPD Shek",33],[38,"NRG 18 AMPD Christy",52]],
+  [[8,"Premier 18 Black",8],[15,"NRG 18 AMPD Navy",16],[30,"Integrity18 Intense Blue",34],[37,"East Texas 18B",51]],
+  [[9,"TAV 18 Blue",9],[14,"FH 18 Ikaika-Michele",15],[31,"IVC 18U National",36],[36,"VIP 18 Elite",47]],
+  [[10,"Peak VA 18 Black",10],[13,"360 18 Kaos Black",14],[32,"Wrecking Crew 18E",37],[35,"Image 18 Red",46]],
+  [[11,"Madfrog 18N Black Alford",12],[12,"EXCEL 18 National Red",13],[33,"Arsenal 18 Gold",39],[34,"UEPA 18G",41]]]}};
+const projHTML=id=>{const P=PJ[id];if(!P)return "";
+ const pe=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const me=n=>/^TAV 18 Blue$/i.test(n),S={},pool={};
+ P.pools.forEach((p,i)=>p.forEach(([s,n])=>{S[s]=n;pool[s]=i+1}));
+ const nm=s=>`<span class="pj-s">${s}</span><span class="${me(S[s])?"us":""}">${pe(S[s])}</span>`;
+ const N=Object.keys(S).filter(s=>pool[s]&&P.pools[pool[s]-1].findIndex(r=>r[0]==s)<2).length; /* qualifiers */
+ const byes=16-(N-16),pin=s=>s>byes?{a:s,b:N+byes+1-s}:null;
+ const R16=[[1,16],[8,9],[5,12],[4,13],[3,14],[6,11],[7,10],[2,15]];
+ const slot=s=>{const p=pin(s);return p?`<div class="pj-t pj-w"><span class="pj-s">W</span><span>Winner ${p.a} vs ${p.b}</span></div>`:`<div class="pj-t">${nm(s)}</div>`};
+ const playin=s=>{const p=pin(s);return p?`<div class="pj-m pj-pi${me(S[p.a])||me(S[p.b])?" ours":""}"><div class="lbl">Play-in</div><div class="pj-t">${nm(p.a)}</div><div class="pj-t">${nm(p.b)}</div></div>`:""};
+ const hasMe=g=>g.some(s=>me(S[s])||(pin(s)&&(me(S[pin(s).a])||me(S[pin(s).b]))));
+ const Q=[0,1,2,3].map(q=>{const g=R16.slice(q*2,q*2+2);return `<div class="card pj-q${hasMe(g.flat())?" ours":""}"><h3>Quarter ${q+1}</h3>
+  ${g.map(m=>`${m.map(playin).join("")}<div class="pj-m${hasMe(m)?" ours":""}"><div class="lbl">Round of 16</div>${m.map(slot).join("")}</div>`).join("")}
+  <p class="fine">Winners meet in Quarterfinal ${q+1}.</p></div>`}).join("");
+ const ourSeed=+Object.keys(S).find(s=>me(S[s])),ourPool=ourSeed?pool[ourSeed]:0;
+ const pools=P.pools.map((p,i)=>`<div class="card pj-pool${i+1===ourPool?" ours":""}"><div class="schead"><h3>Pool ${i+1}</h3><span class="fine" style="margin:0">${p.length} teams</span></div>
+  <table class="pj-tb"><thead><tr><th>Seed</th><th>Team</th><th class="r">NTR</th></tr></thead><tbody>
+  ${p.map(([s,n,r],j)=>`<tr class="${j<2?"q":""}"><td>${s}</td><td class="${me(n)?"us":""}">${pe(n)}</td><td class="r">${r||"NR"}</td></tr>`).join("")}</tbody></table></div>`).join("");
+ let path="";if(ourSeed){const mi=R16.findIndex(m=>m.includes(ourSeed)),opp=R16[mi].find(s=>s!==ourSeed),qo=R16[mi%2?mi-1:mi+1];
+  const oppTxt=pin(opp)?`the winner of ${pin(opp).a} ${pe(S[pin(opp).a])} vs ${pin(opp).b} ${pe(S[pin(opp).b])}`:`#${opp} ${pe(S[opp])}`;
+  path=`<div class="note"><b>TAV 18 Blue's projected path:</b> win Pool ${ourPool} as the #${ourSeed} seed${ourSeed<=byes?" for a bye past the play-in":""}. Round of 16 vs ${oppTxt}. Then likely #${qo[0]} ${pe(S[qo[0]])} in the quarterfinal.</div>`}
+ return `${path}<div class="note" style="background:var(--warn);color:var(--warnink)">${pe(P.note)} As of ${pe(P.asof)}.</div>
+ ${P.results?`<div class="card" style="margin:0 0 6px"><h3>Official pools and results</h3><p style="margin:0">The official pools, bracket and scores post on V-Star once the event is set. Nothing is up yet.</p><div class="btns"><a class="btn pri" href="${P.results}" target="_blank" rel="noopener">${ext}January Classic results (V-Star)</a></div></div>`:""}
+ <h2 style="margin:22px 0 4px">Projected Gold bracket</h2>
+ <p class="fine" style="margin:0 0 12px">Top two from each pool · ${N} teams · single elimination. Seeds 1–${byes} get a bye; seeds ${byes+1}–${N} play in.</p>
+ <div class="grid">${Q}</div>
+ <p class="fine">Semifinals: QF 1 winner vs QF 2 winner, and QF 3 winner vs QF 4 winner. The two winners play the final.</p>
+ <h2 style="margin:26px 0 4px">Projected pools</h2>
+ <p class="fine" style="margin:0 0 12px">Shaded rows are the projected qualifiers. Seed is tournament position; NTR is the regional ranking (NR = unranked).</p>
+ <div class="pj-pools">${pools}</div>
+`};
+const PANES0=[["trip","Trip info"],["sched","Schedule"],["tix","Tickets"]];
 const soon=t=>{const s=new Date(t.start)-now,e=new Date(t.end)-now;return s<36e5*36&&e>0};
-const SUB=(t,p)=>{const def=soon(t)?"sched":"trip";
+const SUB=(t,p)=>{const def=soon(t)?"sched":"trip",PANES=PJ[t.id]?[...PANES0,["proj","Projected"]]:PANES0;if(PJ[t.id])p={...p,proj:projHTML(t.id)};
  return `<div class="subtabs" role="tablist" aria-label="${t.short} sections">${PANES.map(([k,l])=>`<button type="button" role="tab" id="st-${t.id}-${k}" aria-controls="pn-${t.id}-${k}" aria-selected="${k===def}" data-k="${k}">${l}</button>`).join("")}</div>
  ${PANES.map(([k])=>`<div class="pane" role="tabpanel" id="pn-${t.id}-${k}" aria-labelledby="st-${t.id}-${k}" data-k="${k}"${k===def?"":" hidden"}>${p[k]}</div>`).join("")}`};
 document.addEventListener("click",e=>{const b=e.target.closest(".subtabs button");if(!b)return;const sec=b.closest("section");
