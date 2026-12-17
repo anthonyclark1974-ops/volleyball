@@ -388,7 +388,7 @@ const projHTML=id=>{const P=PJ[id];if(!P)return "";
 `};
 const PANES0=[["trip","Trip info"],["sched","Schedule"],["tix","Tickets"]];
 const soon=t=>{const s=new Date(t.start)-now,e=new Date(t.end)-now;return s<36e5*36&&e>0};
-const SUB=(t,p)=>{const def=soon(t)?"sched":"trip",PANES=PJ[t.id]?[...PANES0,["proj","Projected"]]:PANES0;if(PJ[t.id])p={...p,proj:projHTML(t.id)};
+const SUB=(t,p)=>{const def=soon(t)?"sched":"trip",PANES=PANES0;if(PJ[t.id])p={...p,sched:projHTML(t.id)};
  return `<div class="subtabs" role="tablist" aria-label="${t.short} sections">${PANES.map(([k,l])=>`<button type="button" role="tab" id="st-${t.id}-${k}" aria-controls="pn-${t.id}-${k}" aria-selected="${k===def}" data-k="${k}">${l}</button>`).join("")}</div>
  ${PANES.map(([k])=>`<div class="pane" role="tabpanel" id="pn-${t.id}-${k}" aria-labelledby="st-${t.id}-${k}" data-k="${k}"${k===def?"":" hidden"}>${p[k]}</div>`).join("")}`};
 document.addEventListener("click",e=>{const b=e.target.closest(".subtabs button");if(!b)return;const sec=b.closest("section");
