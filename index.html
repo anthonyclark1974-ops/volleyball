@@ -377,7 +377,7 @@ const projHTML=id=>{const P=PJ[id];if(!P)return "";
  let path="";if(ourSeed){const mi=R16.findIndex(m=>m.includes(ourSeed)),opp=R16[mi].find(s=>s!==ourSeed),qo=R16[mi%2?mi-1:mi+1];
   const oppTxt=pin(opp)?`the winner of ${pin(opp).a} ${pe(S[pin(opp).a])} vs ${pin(opp).b} ${pe(S[pin(opp).b])}`:`#${opp} ${pe(S[opp])}`;
   path=`<div class="note"><b>TAV 18 Blue's projected path:</b> win Pool ${ourPool} as the #${ourSeed} seed${ourSeed<=byes?" for a bye past the play-in":""}. Round of 16 vs ${oppTxt}. Then likely #${qo[0]} ${pe(S[qo[0]])} in the quarterfinal.</div>`}
- return `${path}<div class="note" style="background:var(--warn);color:var(--warnink)">${pe(P.note)} As of ${pe(P.asof)}.</div>
+ return `<div class="note" style="background:var(--warn);color:var(--warnink)">${pe(P.note)} As of ${pe(P.asof)}.</div>
  ${P.results?`<div class="card" style="margin:0 0 6px"><h3>Official pools and results</h3><p style="margin:0">The official pools, bracket and scores post on V-Star once the event is set. Nothing is up yet.</p><div class="btns"><a class="btn pri" href="${P.results}" target="_blank" rel="noopener">${ext}January Classic results (V-Star)</a></div></div>`:""}
  <h2 style="margin:22px 0 4px">Projected Gold bracket</h2>
  <p class="fine" style="margin:0 0 12px">Top two from each pool · ${N} teams · single elimination. Seeds 1–${byes} get a bye; seeds ${byes+1}–${N} play in.</p>
